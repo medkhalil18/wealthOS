@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  wealthos:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production-64-char-random-string}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - ./data:/app/backend
+    restart: unless-stopped

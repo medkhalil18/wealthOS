@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WealthOS - Professional Financial Intelligence Dashboard">
+    <title>WealthOS — Professional Financial Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="ambient"></div>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-container">
+            <div class="brand" style="justify-content: center; margin-bottom: 2rem;">
+                <div class="brand-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+                <span style="font-size: 1.75rem;">WealthOS</span>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Create Account</button>
+            </div>
+
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Sign In
+                </button>
+                <p class="auth-error" id="loginError"></p>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" placeholder="johndoe" required autocomplete="username" minlength="3" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Min 6 characters" required autocomplete="new-password" minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i> Create Account
+                </button>
+                <p class="auth-error" id="registerError"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Setup Modal -->
+    <div id="setupModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+        <div class="modal">
+            <div class="setup-brand">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+                    <span>WealthOS</span>
+                </div>
+            </div>
+            <h2 id="setupTitle">Initialize Your Financial Profile</h2>
+            <p class="setup-description">Enter your financial details to generate personalized insights. Your data is securely stored in your personal account.</p>
+
+            <form id="setupForm">
+                <div class="form-grid" style="margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label for="setupIncome">Monthly Net Income <span class="text-danger">*</span></label>
+                        <input type="number" id="setupIncome" placeholder="5000" step="0.01" min="0" required>
+                        <span class="form-hint">Your take-home pay after taxes</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="setupSavings">Current Savings & Investments</label>
+                        <input type="number" id="setupSavings" placeholder="10000" step="0.01" min="0">
+                        <span class="form-hint">Total cash, savings accounts, and current investments</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="setupDebt">Total Debt / Liabilities</label>
+                        <input type="number" id="setupDebt" placeholder="0" step="0.01" min="0">
+                        <span class="form-hint">Credit cards, loans, mortgages, and other debts</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="setupAge">Age</label>
+                        <input type="number" id="setupAge" placeholder="30" min="18" max="100">
+                        <span class="form-hint">Used for age-appropriate investment recommendations</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Risk Tolerance</label>
+                    <div class="risk-selector" role="radiogroup" aria-label="Risk tolerance">
+                        <div class="risk-option selected" role="radio" aria-checked="true" tabindex="0" data-risk="conservative">
+                            <h4>Conservative</h4>
+                            <p>Capital preservation</p>
+                        </div>
+                        <div class="risk-option" role="radio" aria-checked="false" tabindex="0" data-risk="moderate">
+                            <h4>Moderate</h4>
+                            <p>Balanced growth</p>
+                        </div>
+                        <div class="risk-option" role="radio" aria-checked="false" tabindex="0" data-risk="aggressive">
+                            <h4>Aggressive</h4>
+                            <p>Maximum growth</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-rocket" aria-hidden="true"></i> Launch Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="addTransactionModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+        <div class="modal" style="position: relative;">
+            <button class="modal-close" onclick="App.modals.close('addTransactionModal')" aria-label="Close modal">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <h2 id="txModalTitle">Add Transaction</h2>
+            <form id="txModalForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="txModalDate">Date <span class="text-danger">*</span></label>
+                        <input type="date" id="txModalDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="txModalDesc">Description <span class="text-danger">*</span></label>
+                        <input type="text" id="txModalDesc" placeholder="e.g. Grocery shopping" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="txModalAmount">Amount ($) <span class="text-danger">*</span></label>
+                        <input type="number" id="txModalAmount" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="txModalType">Type <span class="text-danger">*</span></label>
+                        <select id="txModalType" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                            <option value="investment">Investment</option>
+                            <option value="debt_payment">Debt Payment</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="txModalCategory">Category <span class="text-danger">*</span></label>
+                        <select id="txModalCategory" required>
+                            <option value="needs">Needs (Housing, Food, Utilities)</option>
+                            <option value="wants">Wants (Entertainment, Dining)</option>
+                            <option value="savings">Savings & Investments</option>
+                            <option value="debt">Debt Payments</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="txModalBucket">Source Bucket</label>
+                        <select id="txModalBucket">
+                            <option value="expense">Personal Expenses</option>
+                            <option value="liability">Liability Fund</option>
+                            <option value="invest">Investment Fund</option>
+                            <option value="savings">General Savings</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Record Transaction
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app" id="app" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="Main navigation">
+            <div class="brand">
+                <div class="brand-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+                <span>WealthOS</span>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Overview</div>
+                <button class="nav-item active" data-section="dashboard" aria-current="page">
+                    <i class="fas fa-th-large" aria-hidden="true"></i> Dashboard
+                </button>
+                <button class="nav-item" data-section="balance">
+                    <i class="fas fa-balance-scale" aria-hidden="true"></i> Balance Sheet
+                </button>
+                <button class="nav-item" data-section="goals">
+                    <i class="fas fa-bullseye" aria-hidden="true"></i> Savings Goals
+                </button>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Intelligence</div>
+                <button class="nav-item" data-section="invest">
+                    <i class="fas fa-lightbulb" aria-hidden="true"></i> Investment Advisor
+                </button>
+                <button class="nav-item" data-section="simulate">
+                    <i class="fas fa-calculator" aria-hidden="true"></i> Portfolio Simulator
+                </button>
+                <button class="nav-item" data-section="debt">
+                    <i class="fas fa-money-bill-wave" aria-hidden="true"></i> Debt Strategy
+                </button>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Transactions</div>
+                <button class="nav-item" data-section="expenses">
+                    <i class="fas fa-receipt" aria-hidden="true"></i> Expense Tracker
+                    <span class="nav-badge hidden" id="txBadge">0</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">User</div>
+                        <button class="btn btn-ghost btn-sm" onclick="App.auth.logout()" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout
+                        </button>
+                    </div>
+                </div>
+                <div class="health-score" style="margin-top: 1rem;">
+                    <div class="health-score-label">Financial Health</div>
+                    <div class="health-score-value" id="healthScore">--</div>
+                    <div class="health-score-sub">Score out of 100</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-title-group">
+                    <h1 id="pageTitle">Financial Dashboard</h1>
+                    <p class="header-subtitle" id="pageSubtitle">Overview of your financial position</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="App.exportData()">
+                        <i class="fas fa-download" aria-hidden="true"></i> Export
+                    </button>
+                    <button class="btn btn-secondary" onclick="App.resetAll()">
+                        <i class="fas fa-redo" aria-hidden="true"></i> Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="App.modals.open('addTransactionModal')">
+                        <i class="fas fa-plus" aria-hidden="true"></i> Add Transaction
+                    </button>
+                </div>
+            </div>
+
+            <!-- DASHBOARD -->
+            <div id="dashboard" class="section active"></div>
+
+            <!-- BALANCE SHEET -->
+            <div id="balance" class="section"></div>
+
+            <!-- GOALS -->
+            <div id="goals" class="section"></div>
+
+            <!-- INVESTMENT ADVISOR -->
+            <div id="invest" class="section"></div>
+
+            <!-- SIMULATOR -->
+            <div id="simulate" class="section"></div>
+
+            <!-- DEBT STRATEGY -->
+            <div id="debt" class="section"></div>
+
+            <!-- EXPENSES -->
+            <div id="expenses" class="section"></div>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation" id="mobileNav" style="display: none;">
+        <button class="mobile-nav-item active" data-section="dashboard" aria-label="Dashboard">
+            <i class="fas fa-th-large" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </button>
+        <button class="mobile-nav-item" data-section="balance" aria-label="Balance">
+            <i class="fas fa-balance-scale" aria-hidden="true"></i>
+            <span>Balance</span>
+        </button>
+        <button class="mobile-nav-item" data-section="goals" aria-label="Goals">
+            <i class="fas fa-bullseye" aria-hidden="true"></i>
+            <span>Goals</span>
+        </button>
+        <button class="mobile-nav-item" data-section="invest" aria-label="Invest">
+            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+            <span>Invest</span>
+        </button>
+        <button class="mobile-nav-item" data-section="expenses" aria-label="Expenses">
+            <i class="fas fa-receipt" aria-hidden="true"></i>
+            <span>Expenses</span>
+        </button>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+        <i id="toastIcon" class="fas fa-check-circle text-success" aria-hidden="true"></i>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
